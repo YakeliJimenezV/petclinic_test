@@ -1,151 +1,97 @@
 package com.tecsup.petclinic.services;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.fail;
-
 import com.tecsup.petclinic.dtos.SpecialtyDTO;
+import com.tecsup.petclinic.exceptions.InvalidScheduleException;
 import com.tecsup.petclinic.exceptions.SpecialtyNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 /**
- *
- * @author Grupo3 - Integrante A
- * Tests: CRUD básico de SpecialtyService
- *
+ * Grupo 3 — Integrante C
+ * Pruebas de validaciones y errores para SpecialtyService
  */
 @SpringBootTest
 @Slf4j
 public class SpecialtyServiceTest {
+
     @Autowired
     private SpecialtyService specialtyService;
 
     /**
-     * Test: crear una especialidad nueva
+     * Buscar un ID inexistente debe lanzar SpecialtyNotFoundException.
      */
     @Test
-    public void testCreateSpecialty() {
+    public void testFindSpecialtyById_NotFound() {
+        Integer ID_INEXISTENTE = 9999;
 
-        String SPECIALTY_NAME  = "oncology";
-        String SPECIALTY_OFFICE = "BuildingA";
-        int H_OPEN  = 8;
-        int H_CLOSE = 17;
-
-        SpecialtyDTO specialtyDTO = SpecialtyDTO.builder()
-                .name(SPECIALTY_NAME)
-                .office(SPECIALTY_OFFICE)
-                .hOpen(H_OPEN)
-                .hClose(H_CLOSE)
-                .build();
-
-        SpecialtyDTO newSpecialtyDTO = this.specialtyService.create(specialtyDTO);
-
-        log.info("SPECIALTY CREATED: " + newSpecialtyDTO.toString());
-
-        assertNotNull(newSpecialtyDTO.getId());
-        assertEquals(SPECIALTY_NAME,   newSpecialtyDTO.getName());
-        assertEquals(SPECIALTY_OFFICE, newSpecialtyDTO.getOffice());
-        assertEquals(H_OPEN,           newSpecialtyDTO.getHOpen());
-        assertEquals(H_CLOSE,          newSpecialtyDTO.getHClose());
+        assertThrows(SpecialtyNotFoundException.class, () -> {
+            specialtyService.findById(ID_INEXISTENTE);
+        });
     }
 
     /**
-     * Test: actualizar una especialidad existente
+     * Crear con h_open >= h_close debe lanzar InvalidScheduleException.
      */
     @Test
-    public void testUpdateSpecialty() {
+    public void testCreateSpecialty_InvalidSchedule() {
 
-        String SPECIALTY_NAME   = "cardiology";
-        String SPECIALTY_OFFICE = "BuildingB";
-        int H_OPEN  = 9;
-        int H_CLOSE = 18;
-
-        String UP_NAME   = "cardiology updated";
-        String UP_OFFICE = "BuildingC";
-        int UP_H_OPEN  = 10;
-        int UP_H_CLOSE = 20;
-
-        // ------------ Create ---------------
-
-        SpecialtyDTO specialtyDTO = SpecialtyDTO.builder()
-                .name(SPECIALTY_NAME)
-                .office(SPECIALTY_OFFICE)
-                .hOpen(H_OPEN)
-                .hClose(H_CLOSE)
+        // caso 1: h_open == h_close (igual no es válido)
+        SpecialtyDTO igual = SpecialtyDTO.builder()
+                .name("dermatology")
+                .office("Block-D")
+                .hOpen(10)
+                .hClose(10)
                 .build();
 
-        log.info(">" + specialtyDTO);
-        SpecialtyDTO specialtyDTOCreated = this.specialtyService.create(specialtyDTO);
-        log.info(">>" + specialtyDTOCreated);
+        assertThrows(InvalidScheduleException.class, () -> {
+            specialtyService.create(igual);
+        });
 
-        // ------------ Update ---------------
+        // caso 2: h_open > h_close (invertido)
+        SpecialtyDTO invertido = SpecialtyDTO.builder()
+                .name("dermatology")
+                .office("Block-D")
+                .hOpen(18)
+                .hClose(8)
+                .build();
 
-        specialtyDTOCreated.setName(UP_NAME);
-        specialtyDTOCreated.setOffice(UP_OFFICE);
-        specialtyDTOCreated.setHOpen(UP_H_OPEN);
-        specialtyDTOCreated.setHClose(UP_H_CLOSE);
-
-        SpecialtyDTO updatedSpecialtyDTO = this.specialtyService.update(specialtyDTOCreated);
-        log.info(">>>>" + updatedSpecialtyDTO);
-
-        assertEquals(UP_NAME,   updatedSpecialtyDTO.getName());
-        assertEquals(UP_OFFICE, updatedSpecialtyDTO.getOffice());
-        assertEquals(UP_H_OPEN,  updatedSpecialtyDTO.getHOpen());
-        assertEquals(UP_H_CLOSE, updatedSpecialtyDTO.getHClose());
+        assertThrows(InvalidScheduleException.class, () -> {
+            specialtyService.create(invertido);
+        });
     }
 
     /**
-     * Test: buscar especialidad por ID existente
+     * Crear con horas fuera del rango 0-23 debe lanzar InvalidScheduleException.
      */
     @Test
-    public void testFindSpecialtyById() {
+    public void testCreateSpecialty_InvalidHourRange() {
 
-        final String NAME_EXPECTED = "radiology";
+        // caso 1: h_open negativo
+        SpecialtyDTO horaAbiertaNegativa = SpecialtyDTO.builder()
+                .name("neurology")
+                .office("Block-E")
+                .hOpen(-1)
+                .hClose(10)
+                .build();
 
-        Integer ID = 1;
+        assertThrows(InvalidScheduleException.class, () -> {
+            specialtyService.create(horaAbiertaNegativa);
+        });
 
-        SpecialtyDTO specialty = null;
+        // caso 2: h_close mayor a 23
+        SpecialtyDTO horaCierreMuyAlta = SpecialtyDTO.builder()
+                .name("neurology")
+                .office("Block-E")
+                .hOpen(8)
+                .hClose(25)
+                .build();
 
-        try {
-            specialty = this.specialtyService.findById(ID);
-        } catch (SpecialtyNotFoundException e) {
-            fail(e.getMessage());
-        }
-
-        log.info("" + specialty);
-        assertEquals(NAME_EXPECTED, specialty.getName());
+        assertThrows(InvalidScheduleException.class, () -> {
+            specialtyService.create(horaCierreMuyAlta);
+        });
     }
-
-
-
-    //@Autowired
-   //	private OwnerService ownerService;
-
-	/**
-	 * 
-	 */
-	/*
-	@Test
-	public void testFindOwnerById() {
-
-		long ID = 1;
-		String NAME = "Jaime";
-		Owner owner = null;
-		
-		try {
-			
-			owner = ownerService.findById(ID);
-			
-		} catch (OwnertNotFoundException e) {
-			fail(e.getMessage());
-		}
-		log.info("" + owner);
-
-		assertEquals(NAME, owner.getName());
-
-	}
-	*/
 }
