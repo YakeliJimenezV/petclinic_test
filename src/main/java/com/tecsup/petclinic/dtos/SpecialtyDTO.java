@@ -1,0 +1,22 @@
+package com.tecsup.petclinic.dtos;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+/**
+ *
+ * @author Grupo3 - Integrante A
+ *
+ */
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+public class SpecialtyDTO {
+    private Integer id;
+    private String name;
+    private String office;
+    private int hOpen;
+    private int hClose;
+}
