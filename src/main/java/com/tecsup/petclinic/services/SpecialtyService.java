@@ -1,63 +1,28 @@
 package com.tecsup.petclinic.services;
+
 import com.tecsup.petclinic.dtos.SpecialtyDTO;
+import com.tecsup.petclinic.exceptions.InvalidScheduleException;
 import com.tecsup.petclinic.exceptions.SpecialtyNotFoundException;
 
 import java.util.List;
 
 /**
- *
- * @author Grupo3 - Integrante A
- *
+ * @author Grupo3 - Integrante A (modificado por Integrante C)
  */
 public interface SpecialtyService {
-    /**
-     *
-     * @param specialtyDTO
-     * @return
-     */
-    SpecialtyDTO create(SpecialtyDTO specialtyDTO);
 
-    /**
-     *
-     * @param specialtyDTO
-     * @return
-     */
-    SpecialtyDTO update(SpecialtyDTO specialtyDTO);
-
-    /**
-     *
-     * @param id
-     * @throws SpecialtyNotFoundException
-     */
+    //Crea una nueva especialidad en el sistema.
+    SpecialtyDTO create(SpecialtyDTO specialtyDTO) throws InvalidScheduleException;
+    // Actualiza una especialidad existente.
+    SpecialtyDTO update(SpecialtyDTO specialtyDTO) throws InvalidScheduleException;
+    //Elimina una especialidad según su ID.
     void delete(Integer id) throws SpecialtyNotFoundException;
-
-    /**
-     *
-     * @param id
-     * @return
-     * @throws SpecialtyNotFoundException
-     */
+    // Busca
     SpecialtyDTO findById(Integer id) throws SpecialtyNotFoundException;
 
-    /**
-     *
-     * @param name
-     * @return
-     */
     List<SpecialtyDTO> findByName(String name);
 
-    /**
-     *
-     * @param office
-     * @return
-     */
     List<SpecialtyDTO> findByOffice(String office);
 
-    /**
-     *
-     * @return
-     */
     List<SpecialtyDTO> findAll();
-
-
 }
