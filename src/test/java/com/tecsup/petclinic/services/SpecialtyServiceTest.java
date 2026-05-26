@@ -3,6 +3,8 @@ package com.tecsup.petclinic.services;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.fail;
+import java.util.List;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.tecsup.petclinic.dtos.SpecialtyDTO;
 import com.tecsup.petclinic.exceptions.SpecialtyNotFoundException;
@@ -119,13 +121,67 @@ public class SpecialtyServiceTest {
         assertEquals(NAME_EXPECTED, specialty.getName());
     }
 
+    @Test
+    public void testFindByOffice() {
+
+        String OFFICE = "Maryland";
+
+        List<SpecialtyDTO> specialties = this.specialtyService.findByOffice(OFFICE);
+
+        log.info("Resultado: " + specialties);
+
+        assertEquals(1, specialties.size());
+        assertEquals("surgery", specialties.get(0).getName());
+    }
+
+    @Test
+    public void testFindByName() {
+
+        String NAME = "dentistry";
+
+        List<SpecialtyDTO> specialties = this.specialtyService.findByName(NAME);
+
+        log.info("Resultado: " + specialties);
+
+        assertEquals(1, specialties.size());
+    }
+// B
+    @Test
+    public void testDeleteSpecialty() {
+
+        // FASE 1: Crear
+        SpecialtyDTO specialtyDTO = SpecialtyDTO.builder()
+                .name("dermatology")
+                .office("BuildingD")
+                .hOpen(7)
+                .hClose(15)
+                .build();
+
+        SpecialtyDTO created = this.specialtyService.create(specialtyDTO);
+        log.info("Especialidad creada: " + created);
+
+        // FASE 2: Eliminar
+        try {
+            this.specialtyService.delete(created.getId());
+        } catch (SpecialtyNotFoundException e) {
+            fail(e.getMessage());
+        }
+
+        // FASE 3: Verificar que ya no existe
+        try {
+            this.specialtyService.findById(created.getId());
+            fail("Debio lanzar SpecialtyNotFoundException");
+        } catch (SpecialtyNotFoundException e) {
+            assertTrue(true);
+        }
+    }
 
 
     //@Autowired
    //	private OwnerService ownerService;
 
 	/**
-	 * 
+	 *
 	 */
 	/*
 	@Test
@@ -134,11 +190,11 @@ public class SpecialtyServiceTest {
 		long ID = 1;
 		String NAME = "Jaime";
 		Owner owner = null;
-		
+
 		try {
-			
+
 			owner = ownerService.findById(ID);
-			
+
 		} catch (OwnertNotFoundException e) {
 			fail(e.getMessage());
 		}
